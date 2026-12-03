@@ -109,6 +109,24 @@ else
   chmod 600 .env
 fi
 
+# SSH bastion: recording key and bastion key material. Anything that already exists is kept.
+if [ -z "$(env_get SSH_RECORDING_KEY)" ]; then
+  env_set SSH_RECORDING_KEY "$(openssl rand -base64 32 | tr -d '\n')"
+  echo "  generated SSH_RECORDING_KEY"
+fi
+mkdir -p secrets
+chmod 700 secrets
+if [ ! -f secrets/patchmon_ssh_ca_passphrase ]; then
+  openssl rand -base64 48 | tr -d "\n" > secrets/patchmon_ssh_ca_passphrase
+  printf "\n" >> secrets/patchmon_ssh_ca_passphrase
+fi
+chmod 600 secrets/patchmon_ssh_ca_passphrase
+SSH_CA_PASSPHRASE=$(tr -d "\n" < secrets/patchmon_ssh_ca_passphrase)
+if [ ! -f secrets/patchmon_ssh_host_key ]; then ssh-keygen -q -t ed25519 -N "" -f secrets/patchmon_ssh_host_key; fi
+if [ ! -f secrets/patchmon_ssh_ca_key ]; then ssh-keygen -q -t ed25519 -N "$SSH_CA_PASSPHRASE" -f secrets/patchmon_ssh_ca_key; fi
+chmod 600 secrets/patchmon_ssh_host_key secrets/patchmon_ssh_ca_key
+rm -f secrets/patchmon_ssh_host_key.pub secrets/patchmon_ssh_ca_key.pub
+
 ensure_secret POSTGRES_PASSWORD 32
 ensure_secret REDIS_PASSWORD 32
 ensure_secret JWT_SECRET 64

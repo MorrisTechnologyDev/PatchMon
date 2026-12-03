@@ -42,9 +42,12 @@ func (w *ConnWriter) WriteJSON(v interface{}) error {
 // Session holds a frontend WebSocket for an SSH proxy session.
 type Session struct {
 	// ConnWriter, not a bare *websocket.Conn, so callers cannot write unlocked.
-	Frontend *ConnWriter
-	HostID   string
-	ApiID    string
+	Frontend        *ConnWriter
+	HostID          string
+	ApiID           string
+	RecordOutput    func(string)
+	RecordResize    func(int, int)
+	FinishRecording func(string, string)
 }
 
 // Sessions maps proxy session IDs to frontend connections.

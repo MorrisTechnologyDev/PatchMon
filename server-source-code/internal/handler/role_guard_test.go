@@ -29,8 +29,8 @@ func TestMissingPermissionsCoversEveryFlag(t *testing.T) {
 		}
 	}
 	missing := missingPermissions(&models.RolePermission{}, all)
-	if len(missing) != flags || flags != 20 {
-		t.Fatalf("missing=%d flags=%d, want 20 each: %v", len(missing), flags, missing)
+	if len(missing) != flags || flags != 21 {
+		t.Fatalf("missing=%d flags=%d, want 21 each: %v", len(missing), flags, missing)
 	}
 	for _, m := range missing {
 		if !strings.HasPrefix(m, "can_") {

@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -33,7 +34,7 @@ func startTerminalWS(t *testing.T, pongWait, pingPeriod time.Duration) (*websock
 			t.Errorf("upgrade: %v", err)
 			return
 		}
-		h.handleConnection(conn, &models.Host{}, &models.User{}, "")
+		h.handleConnection(context.Background(), conn, &models.Host{}, &models.User{}, "")
 		close(done)
 	}))
 	t.Cleanup(srv.Close)

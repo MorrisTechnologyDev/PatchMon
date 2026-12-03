@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/binary"
@@ -95,7 +96,7 @@ func TestDirectModeForwardsResize(t *testing.T) {
 		if err != nil {
 			return
 		}
-		h.handleConnection(conn, &models.Host{IP: &ip}, &models.User{}, "")
+		h.handleConnection(context.Background(), conn, &models.Host{IP: &ip}, &models.User{}, "")
 	}))
 	defer srv.Close()
 

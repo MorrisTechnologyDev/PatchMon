@@ -113,6 +113,8 @@ type Querier interface {
 	ConsumeTfaBackupCode(ctx context.Context, arg ConsumeTfaBackupCodeParams) (int64, error)
 	CountActiveAdmins(ctx context.Context) (int64, error)
 	CountActiveRepositories(ctx context.Context) (int32, error)
+	CountActiveSSHSessionForHost(ctx context.Context, hostID string) (int64, error)
+	CountActiveSSHSessionForUser(ctx context.Context, userID string) (int64, error)
 	CountAdmins(ctx context.Context) (int64, error)
 	// Agent Activity feed. Returns the merged time-ordered stream of agent comm
 	// rows for a given host: inbound reports (update_history) AND outbound jobs
@@ -178,6 +180,8 @@ type Querier interface {
 	CreatePatchPolicyExclusion(ctx context.Context, arg CreatePatchPolicyExclusionParams) error
 	// patch_runs
 	CreatePatchRun(ctx context.Context, arg CreatePatchRunParams) error
+	CreateSSHRecordingAccessAudit(ctx context.Context, arg CreateSSHRecordingAccessAuditParams) (SshRecordingAccessAudit, error)
+	CreateSSHSession(ctx context.Context, arg CreateSSHSessionParams) (SshSession, error)
 	CreateScheduledReport(ctx context.Context, arg CreateScheduledReportParams) (ScheduledReport, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) error
 	CreateTrustedDevice(ctx context.Context, arg CreateTrustedDeviceParams) error
@@ -227,6 +231,7 @@ type Querier interface {
 	DeleteRepository(ctx context.Context, id string) error
 	DeleteRolePermissions(ctx context.Context, role string) error
 	DeleteRunningComplianceScansByHost(ctx context.Context, hostID string) error
+	DeleteSSHHostAccount(ctx context.Context, arg DeleteSSHHostAccountParams) error
 	DeleteScheduledReport(ctx context.Context, id string) error
 	DeleteStaleContainers(ctx context.Context, arg DeleteStaleContainersParams) error
 	DeleteStaleDockerHostImages(ctx context.Context, arg DeleteStaleDockerHostImagesParams) error
@@ -432,6 +437,8 @@ type Querier interface {
 	GetRepositoryForDelete(ctx context.Context, id string) (GetRepositoryForDeleteRow, error)
 	GetRolePermissions(ctx context.Context, role string) (RolePermission, error)
 	GetRuleAggregationsFromScans(ctx context.Context, arg GetRuleAggregationsFromScansParams) ([]GetRuleAggregationsFromScansRow, error)
+	GetSSHHostAccount(ctx context.Context, arg GetSSHHostAccountParams) (SshHostAccount, error)
+	GetSSHSession(ctx context.Context, id string) (SshSession, error)
 	GetScheduledReportByID(ctx context.Context, id string) (ScheduledReport, error)
 	GetSessionAuthState(ctx context.Context, arg GetSessionAuthStateParams) (GetSessionAuthStateRow, error)
 	GetSessionByID(ctx context.Context, arg GetSessionByIDParams) (UserSession, error)
@@ -507,6 +514,7 @@ type Querier interface {
 	ListDockerHostsPaginated(ctx context.Context, arg ListDockerHostsPaginatedParams) ([]ListDockerHostsPaginatedRow, error)
 	ListDockerImageChecksByHost(ctx context.Context, hostID string) ([]ListDockerImageChecksByHostRow, error)
 	ListExistingHostApiIDs(ctx context.Context, dollar_1 []string) ([]string, error)
+	ListExpiredSSHRecordings(ctx context.Context, arg ListExpiredSSHRecordingsParams) ([]SshSession, error)
 	ListHostGroups(ctx context.Context) ([]HostGroup, error)
 	ListHostGroupsWithHostCount(ctx context.Context) ([]ListHostGroupsWithHostCountRow, error)
 	ListHostIDsWithActivePatchRuns(ctx context.Context) ([]string, error)
@@ -553,6 +561,8 @@ type Querier interface {
 	ListRecentPatchRuns(ctx context.Context, arg ListRecentPatchRunsParams) ([]ListRecentPatchRunsRow, error)
 	ListRepositories(ctx context.Context, arg ListRepositoriesParams) ([]ListRepositoriesRow, error)
 	ListRoles(ctx context.Context) ([]RolePermission, error)
+	ListSSHHostAccounts(ctx context.Context, hostID string) ([]SshHostAccount, error)
+	ListSSHSessionRecordings(ctx context.Context, arg ListSSHSessionRecordingsParams) ([]ListSSHSessionRecordingsRow, error)
 	ListScheduledReports(ctx context.Context) ([]ScheduledReport, error)
 	ListScheduledReportsDue(ctx context.Context, nextRunAt pgtype.Timestamp) ([]ScheduledReport, error)
 	ListSessionsByUserID(ctx context.Context, userID string) ([]UserSession, error)
@@ -579,6 +589,7 @@ type Querier interface {
 	// every long run timed_out while it was still working and discard the real
 	// outcome the agent later reports.
 	MarkPatchRunsTimedOut(ctx context.Context, arg MarkPatchRunsTimedOutParams) ([]MarkPatchRunsTimedOutRow, error)
+	MarkSSHRecordingDeleted(ctx context.Context, id string) error
 	MarkSetupCompleted(ctx context.Context) (int64, error)
 	// Keyed on when the run became due, not updated_at: the offline-agent retry bumps updated_at every 5 minutes.
 	MarkUndispatchedPatchRunsTimedOut(ctx context.Context, arg MarkUndispatchedPatchRunsTimedOutParams) ([]MarkUndispatchedPatchRunsTimedOutRow, error)
@@ -689,6 +700,7 @@ type Querier interface {
 	// a duplicate of the streamed progress.
 	UpdatePatchRunValidated(ctx context.Context, arg UpdatePatchRunValidatedParams) error
 	UpdateRepository(ctx context.Context, arg UpdateRepositoryParams) error
+	UpdateSSHSessionStatus(ctx context.Context, arg UpdateSSHSessionStatusParams) (SshSession, error)
 	UpdateScheduledReport(ctx context.Context, arg UpdateScheduledReportParams) (ScheduledReport, error)
 	UpdateScheduledReportRunTimes(ctx context.Context, arg UpdateScheduledReportRunTimesParams) error
 	UpdateSessionActivity(ctx context.Context, id string) error
@@ -767,6 +779,7 @@ type Querier interface {
 	// committed after the statement began.
 	UpsertRepository(ctx context.Context, arg UpsertRepositoryParams) (string, error)
 	UpsertRolePermissions(ctx context.Context, arg UpsertRolePermissionsParams) (RolePermission, error)
+	UpsertSSHHostAccount(ctx context.Context, arg UpsertSSHHostAccountParams) (SshHostAccount, error)
 }
 
 var _ Querier = (*Queries)(nil)
