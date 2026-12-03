@@ -768,7 +768,7 @@ const Hosts = () => {
 				.bulkRebootHosts(hostIds, { delayMinutes: 1 })
 				.then((res) => res.data),
 		onSuccess: (data) => {
-			queryClient.invalidateQueries(["hosts"]);
+			queryClient.invalidateQueries({ queryKey: ["hosts"] });
 			setShowBulkRebootModal(false);
 			setBulkFetchReportMessage({
 				text: data?.message || `Reboot queued for ${data?.queued || 0} host(s)`,
